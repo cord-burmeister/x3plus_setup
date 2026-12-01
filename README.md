@@ -50,6 +50,16 @@ This script sets up the workspace for the X3Plus robot controller.
 
 This script sets up the workspace for the X3Plus Gazebo simulation.
 
+### `bash/setup-gazebo.sh`
+
+This script installs the Gazebo version matching the active `ROS_DISTRO` environment variable:
+Humble uses Gazebo Fortress, while Jazzy and Rolling use Gazebo Harmonic. It can also
+accept the ROS distro as an argument:
+
+```bash
+bash bash/setup-gazebo.sh jazzy
+```
+
 ### `bash/setup-ws-pit.sh`
 
 This script sets up the workspace for the X3Plus development and cockpit environment.
