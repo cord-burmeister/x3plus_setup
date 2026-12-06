@@ -2,7 +2,8 @@
 param(
 	[Parameter(Mandatory = $true)]
 	[string] $Distro = "Ubuntu-22.04",
-	[string] $NamePrefix
+	[string] $NamePrefix,
+	[switch] $SkipGpuSoftware
 )
 
 Set-StrictMode -Version Latest
@@ -50,6 +51,81 @@ function Test-InstallNameSupport {
 	return $installHelp -match "--name"
 }
 
+function Get-HostRtxStatus {
+	try {
+		$videoControllers = @(Get-CimInstance -ClassName Win32_VideoController -ErrorAction Stop)
+	}
+	catch {
+		return [pscustomobject]@{
+			Detected = $false
+			Name = "Unknown"
+			DriverVersion = $null
+			Error = $_.Exception.Message
+		}
+	}
+
+	$rtxController = $videoControllers |
+		Where-Object {
+			$_.Name -match "NVIDIA" -and
+			($_.Name -match "RTX" -or $_.Name -match "GeForce RTX" -or $_.Name -match "Quadro RTX")
+		} |
+		Select-Object -First 1
+
+	if ($null -eq $rtxController) {
+		return [pscustomobject]@{
+			Detected = $false
+			Name = "No NVIDIA RTX adapter detected"
+			DriverVersion = $null
+			Error = $null
+		}
+	}
+
+	return [pscustomobject]@{
+		Detected = -not [string]::IsNullOrWhiteSpace([string] $rtxController.DriverVersion)
+		Name = [string] $rtxController.Name
+		DriverVersion = [string] $rtxController.DriverVersion
+		Error = $null
+	}
+}
+
+function Install-GpuSoftware {
+	param(
+		[Parameter(Mandatory = $true)]
+		[string] $TargetName
+	)
+
+	$guestScript = @'
+set -e
+
+if ! command -v apt-get >/dev/null 2>&1; then
+    echo "GPU software setup requires an apt-based WSL distribution."
+    exit 2
+fi
+
+if ! command -v nvidia-smi >/dev/null 2>&1; then
+    echo "nvidia-smi is not available in WSL. Verify that the Windows NVIDIA driver supports WSL and that the distro has WSL 2 enabled."
+    exit 3
+fi
+
+sudo apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nvidia-cuda-toolkit
+
+if ! command -v nvcc >/dev/null 2>&1; then
+    echo "CUDA toolkit installed, but nvcc was not found."
+    exit 4
+fi
+
+nvidia-smi
+nvcc --version
+'@
+
+	Write-Host "Installing NVIDIA CUDA toolkit in WSL distro '$TargetName'..."
+	& wsl.exe -d $TargetName -- bash -lc $guestScript
+	if ($LASTEXITCODE -ne 0) {
+		throw "GPU software installation failed for WSL distro '$TargetName'."
+	}
+}
+
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
 	throw "wsl.exe not found. Run this script on Windows with WSL installed."
 }
@@ -64,6 +140,17 @@ $targetName = Get-UniqueDistroName -BaseName $NamePrefix -ExistingNames $existin
 #$hasNameSupport = Test-InstallNameSupport
 $hasNameSupport = $True
 
+$hostRtx = Get-HostRtxStatus
+if ($hostRtx.Error) {
+	Write-Warning "Could not query host video adapters: $($hostRtx.Error)"
+}
+elseif (-not $hostRtx.Detected) {
+	Write-Host "No NVIDIA RTX adapter with a Windows driver was detected. GPU software will not be installed."
+}
+else {
+	Write-Host "Detected NVIDIA RTX host adapter: $($hostRtx.Name) (driver $($hostRtx.DriverVersion))."
+}
+
 if ($hasNameSupport) {
 	if ($PSCmdlet.ShouldProcess($targetName, "Install distro '$Distro' using wsl --install --name")) {
 		Write-Host "Installing '$Distro' as '$targetName'..."
@@ -71,15 +158,20 @@ if ($hasNameSupport) {
 		if ($LASTEXITCODE -ne 0) {
 			throw "Install failed for distro '$Distro' as '$targetName'."
 		}
-	}
 
-	$updatedDistros = @(Get-InstalledDistros)
-	if ($updatedDistros -notcontains $targetName) {
-		throw "Install completed but '$targetName' was not found in installed distros."
-	}
+		$updatedDistros = @(Get-InstalledDistros)
+		if ($updatedDistros -notcontains $targetName) {
+			throw "Install completed but '$targetName' was not found in installed distros."
+		}
 
-	Write-Host "Created WSL VM '$targetName' from distro '$Distro' using install-only flow."
-	Write-Host "Start it with: wsl -d $targetName"
+		Write-Host "Created WSL VM '$targetName' from distro '$Distro' using install-only flow."
+		if ($hostRtx.Detected -and -not $SkipGpuSoftware) {
+			if ($PSCmdlet.ShouldProcess($targetName, "Install NVIDIA CUDA toolkit")) {
+				Install-GpuSoftware -TargetName $targetName
+			}
+		}
+		Write-Host "Start it with: wsl -d $targetName"
+	}
 }
 else {
 	if ($existingDistros -contains $Distro) {
@@ -92,14 +184,19 @@ else {
 		if ($LASTEXITCODE -ne 0) {
 			throw "Install failed for distro '$Distro'."
 		}
-	}
 
-	$updatedDistros = @(Get-InstalledDistros)
-	if ($updatedDistros -notcontains $Distro) {
-		throw "Install completed but '$Distro' was not found in installed distros."
-	}
+		$updatedDistros = @(Get-InstalledDistros)
+		if ($updatedDistros -notcontains $Distro) {
+			throw "Install completed but '$Distro' was not found in installed distros."
+		}
 
-	Write-Warning "Install succeeded, but this WSL version cannot set a custom name during install."
-	Write-Host "Created WSL VM '$Distro' from distro '$Distro' using install-only flow."
-	Write-Host "Start it with: wsl -d $Distro"
+		Write-Warning "Install succeeded, but this WSL version cannot set a custom name during install."
+		Write-Host "Created WSL VM '$Distro' from distro '$Distro' using install-only flow."
+		if ($hostRtx.Detected -and -not $SkipGpuSoftware) {
+			if ($PSCmdlet.ShouldProcess($Distro, "Install NVIDIA CUDA toolkit")) {
+				Install-GpuSoftware -TargetName $Distro
+			}
+		}
+		Write-Host "Start it with: wsl -d $Distro"
+	}
 }
