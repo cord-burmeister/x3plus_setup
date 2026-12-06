@@ -44,3 +44,11 @@ if (grep -q "source /opt/ros/lyrical/setup.bash" /home/$USER/.bashrc ) then
 else
  echo "source /opt/ros/lyrical/setup.bash" >> /home/$USER/.bashrc
 fi
+
+
+# Add XWayland (xcb) setting to your shell startup script
+if (grep -q "export QT_QPA_PLATFORM=xcb" /home/$USER/.bashrc ) then 
+    echo "export QT_QPA_PLATFORM=xcb already set in .bashrc"
+else
+ echo "export QT_QPA_PLATFORM=xcb" >> /home/$USER/.bashrc
+fi
