@@ -61,6 +61,8 @@ The script ensures uniqueness:
 
 The host check reads `Win32_VideoController`. It requires both an NVIDIA RTX adapter and a non-empty `DriverVersion`. The script does not install a Linux NVIDIA display driver inside WSL; WSL GPU support is provided by the Windows NVIDIA driver.
 
+The GPU package install step runs as the WSL `root` user to support non-interactive execution and avoid `sudo` password prompts.
+
 ## `ShouldProcess` Support
 
 The script uses `[CmdletBinding(SupportsShouldProcess = $true)]`, so you can run with `-WhatIf` for a dry run:
