@@ -108,7 +108,7 @@ if ! command -v nvidia-smi >/dev/null 2>&1; then
 fi
 
 sudo apt-get update
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nvidia-cuda-toolkit
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nvidia-cuda-toolkit mesa-utils
 
 if ! command -v nvcc >/dev/null 2>&1; then
     echo "CUDA toolkit installed, but nvcc was not found."

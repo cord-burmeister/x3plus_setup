@@ -55,7 +55,7 @@ The script ensures uniqueness:
 4. Computes a unique target name.
 5. Runs installation.
 6. Re-reads installed distros and verifies the expected distro appears.
-7. If an NVIDIA RTX GPU with a Windows driver is detected, verifies NVIDIA WSL support and installs `nvidia-cuda-toolkit` in the new Ubuntu distro.
+7. If an NVIDIA RTX GPU with a Windows driver is detected, verifies NVIDIA WSL support and installs `nvidia-cuda-toolkit` and `mesa-utils` in the new Ubuntu distro.
 8. Verifies `nvidia-smi` and `nvcc` after guest setup.
 9. Prints a launch command.
 
