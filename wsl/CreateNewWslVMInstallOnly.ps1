@@ -107,8 +107,8 @@ if ! command -v nvidia-smi >/dev/null 2>&1; then
     exit 3
 fi
 
-sudo apt-get update
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nvidia-cuda-toolkit
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y nvidia-cuda-toolkit mesa-utils
 
 if ! command -v nvcc >/dev/null 2>&1; then
     echo "CUDA toolkit installed, but nvcc was not found."
@@ -116,11 +116,13 @@ if ! command -v nvcc >/dev/null 2>&1; then
 fi
 
 nvidia-smi
-nvcc --version
 '@
 
 	Write-Host "Installing NVIDIA CUDA toolkit in WSL distro '$TargetName'..."
-	& wsl.exe -d $TargetName -- bash -lc $guestScript
+	$guestScript = $guestScript -replace "`r", ""
+	$guestScriptBytes = [System.Text.Encoding]::UTF8.GetBytes($guestScript)
+	$guestScriptBase64 = [Convert]::ToBase64String($guestScriptBytes)
+	& wsl.exe -d $TargetName -u root -- bash -lc "printf '%s' '$guestScriptBase64' | base64 --decode | bash -s --"
 	if ($LASTEXITCODE -ne 0) {
 		throw "GPU software installation failed for WSL distro '$TargetName'."
 	}
