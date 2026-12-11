@@ -84,3 +84,29 @@ Installing 'Ubuntu-22.04' as 'x3plus-humble'...
 Created WSL VM 'x3plus-humble' from distro 'Ubuntu-22.04' using install-only flow.
 Start it with: wsl -d x3plus-humble
 ```
+
+```text
+
+ .\CreateNewWslVMInstallOnly.ps1 -Distro Ubuntu-24.04 -NamePrefix dev-jazzy
+Installing 'Ubuntu-24.04' as 'dev-jazzy'...
+Herunterladen: Ubuntu 24.04 LTS
+Wird installiert: Ubuntu 24.04 LTS
+Die Distribution wurde erfolgreich installiert. Sie kann über "wsl.exe -d dev-jazzy" gestartet werden.
+dev-jazzy wird gestartet...
+Provisioning the new WSL instance dev-jazzy
+This might take a while...
+Create a default Unix user account: john
+New password:
+Retype new password:
+passwd: password updated successfully
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+```
+
+## Removing the image
+
+ ```text
+ wsl --unregister dev-jazzy
+Registrierung wird aufgehoben.
+Der Vorgang wurde erfolgreich beendet.
+``` 
