@@ -50,6 +50,47 @@ This script sets up the workspace for the X3Plus robot controller.
 
 This script sets up the workspace for the X3Plus Gazebo simulation.
 
+### `bash/setup-gazebo.sh`
+
+This script installs the Gazebo version matching the active `ROS_DISTRO` environment variable:
+Humble uses Gazebo Fortress, Jazzy uses Gazebo Harmonic, and Lyrical uses Gazebo Jetty.
+Rolling uses Gazebo Harmonic. It can also
+accept the ROS distro as an argument:
+
+```bash
+bash bash/setup-gazebo.sh jazzy
+```
+
+### `bash/setup-open-rmf.sh`
+
+This script installs the Open-RMF binary packages for the installed ROS 2
+distribution. It detects a single installation under `/opt/ros`, or accepts a
+distribution argument when several ROS distributions are installed:
+
+```bash
+bash bash/setup-open-rmf.sh
+bash bash/setup-open-rmf.sh jazzy
+```
+
+Supported distributions are Humble, Jazzy, Kilted, and Rolling.
+
+### `bash/setup-open-rmf-demos.sh`
+
+This script installs the Open-RMF demos package for the installed ROS 2
+distribution. It detects a single installation under `/opt/ros`, or accepts a
+distribution argument when several ROS distributions are installed:
+
+```bash
+bash bash/setup-open-rmf-demos.sh
+bash bash/setup-open-rmf-demos.sh jazzy
+```
+
+If no binary demos package is available for a distribution, the script falls
+back to building `rmf_demos` from source in `~/rmf_demos_ws` (override with
+`RMF_DEMOS_WS`).
+
+Supported distributions are Humble, Jazzy, Kilted, and Rolling.
+
 ### `bash/setup-ws-pit.sh`
 
 This script sets up the workspace for the X3Plus development and cockpit environment.
