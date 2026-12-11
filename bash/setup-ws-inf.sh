@@ -108,6 +108,8 @@ else
     echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> /home/$USER/.bashrc
 fi
 
+sudo apt install ros-jazzy-rmw-cyclonedds-cpp -y
+
 # Add auto navigation to workspace directory
 if (grep -q "cd /home/$USER/$workspacename" /home/$USER/.bashrc ) then 
     echo "cd /home/$USER/$workspacename already set in .bashrc"

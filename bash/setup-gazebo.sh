@@ -12,6 +12,7 @@
 # Supported mappings:
 #   Humble  -> Gazebo Fortress
 #   Jazzy   -> Gazebo Harmonic
+#   Lyrical -> Gazebo Jetty
 #   Rolling -> Gazebo Harmonic
 ################################################################################
 
@@ -45,6 +46,9 @@ case "$DISTRO" in
     jazzy|rolling)
         GZ_VERSION="harmonic"
         ;;
+    lyrical)
+        GZ_VERSION="jetty"
+        ;;
     "")
         echo "ROS distro is not set. Source your ROS 2 environment or pass it explicitly."
         echo "Example: bash setup-gazebo.sh jazzy"
@@ -52,7 +56,7 @@ case "$DISTRO" in
         ;;
     *)
         echo "Unsupported ROS distro '${DISTRO}'."
-        echo "Supported distros: humble, jazzy, rolling"
+        echo "Supported distros: humble, jazzy, lyrical, rolling"
         exit 1
         ;;
 esac
