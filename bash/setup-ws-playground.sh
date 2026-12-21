@@ -57,6 +57,8 @@ workspacename=x3plus_ws
 # First install required development tools
 sudo apt install python3-vcstool python3-colcon-common-extensions git wget -y
 sudo apt install libgflags-dev -y
+# Install xterm for terminal emulation
+sudo apt install xterm -y
 
 # Then create a new workspace and load the git repositories which are required.
 mkdir -p /home/$USER/$workspacename/src
@@ -65,6 +67,9 @@ cd /home/$USER/$workspacename/src
 
 wget -O x3plus_playground.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_playground/refs/heads/main/x3plus_playground.repos
 vcs import < x3plus_playground.repos
+
+
+
 
 # Before building the workspace, you need to resolve the package dependencies. 
 # You may have all the dependencies already, but best practice is to check for 
@@ -80,7 +85,7 @@ fi
 
 rosdep update    
 echo rosdep install -r -y --from-path src --rosdistro $ROS_DISTRO 
-rosdep install -r -y --from-path src --rosdistro humble
+rosdep install -r -y --from-path src --rosdistro $ROS_DISTRO
 
 # cd /home/vagrant/$workspacename
 # colcon build
