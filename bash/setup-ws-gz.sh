@@ -60,6 +60,9 @@ sudo apt install python3-vcstool python3-colcon-common-extensions git wget -y
 sudo apt install libgflags-dev -y
 # Install xterm for terminal emulation
 sudo apt install xterm -y
+# The build-essential package includes GCC, G++, and Make.
+sudo apt install build-essential cmake -y
+
 
 # Then create a folder which contains the driver and hardware dependend components
 cd /home/$USER
@@ -124,7 +127,7 @@ else
     echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> /home/$USER/.bashrc
 fi
 
-sudo apt install ros-jazzy-rmw-cyclonedds-cpp -y
+sudo apt install ros-$ROS_DISTRO-rmw-cyclonedds-cpp -y
 
 # Add auto navigation to workspace directory
 if (grep -q "cd /home/$USER/$workspacename" /home/$USER/.bashrc ) then 
