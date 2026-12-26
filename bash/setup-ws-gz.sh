@@ -58,6 +58,11 @@ workspacename=x3plus_ws
 # First install required development tools
 sudo apt install python3-vcstool python3-colcon-common-extensions git wget -y
 sudo apt install libgflags-dev -y
+# Install xterm for terminal emulation
+sudo apt install xterm -y
+# The build-essential package includes GCC, G++, and Make.
+sudo apt install build-essential cmake -y
+
 
 # Then create a folder which contains the driver and hardware dependend components
 cd /home/$USER
@@ -72,6 +77,15 @@ vcs import < x3plus.repos
 wget -O x3plus_gz.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_gz/refs/heads/main/x3plus_gz.repos
 vcs import < x3plus_gz.repos
 
+if [ "$ROS_DISTRO" = "humble" ]; then
+    wget -O x3plus_gz_humble_harmonic.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_gz_humble_harmonic/refs/heads/main/x3plus_gz_humble_harmonic.repos
+    vcs import < x3plus_gz_humble_harmonic.repos
+fi
+
+# Import playground repositories as well for the current environment status
+wget -O x3plus_playground.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_playground/refs/heads/main/x3plus_playground.repos
+vcs import < x3plus_playground.repos
+
 # Before building the workspace, you need to resolve the package dependencies. 
 # You may have all the dependencies already, but best practice is to check for 
 # dependencies every time you clone. You wouldn’t want a build to fail after 
@@ -85,7 +99,7 @@ else
 fi
 rosdep update    
 echo rosdep install -r -y --from-path src --rosdistro $ROS_DISTRO 
-rosdep install -r -y --from-path src --rosdistro humble
+rosdep install -r -y --from-path src --rosdistro $ROS_DISTRO
 
 # cd /home/vagrant/$workspacename
 # colcon build
@@ -113,7 +127,7 @@ else
     echo "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp" >> /home/$USER/.bashrc
 fi
 
-sudo apt install ros-jazzy-rmw-cyclonedds-cpp -y
+sudo apt install ros-$ROS_DISTRO-rmw-cyclonedds-cpp -y
 
 # Add auto navigation to workspace directory
 if (grep -q "cd /home/$USER/$workspacename" /home/$USER/.bashrc ) then 
