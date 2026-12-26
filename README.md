@@ -115,12 +115,25 @@ The `x3plus_setup` project consists of the following components:
 
 ## WSL Scripts
 
+- Run a Bash script from a Windows host path inside an installed WSL
+  distribution as that distribution's default user:
+
+```powershell
+powershell -NoProfile -File .\wsl\Invoke-WslBashScript.ps1 `
+    -DistributionName "Ubuntu-22.04" `
+    -UserName "root"
+```
+
+The script path defaults to `provisioning\hello-world.sh` in the repository.
+Pass `-ScriptPath` to execute a different Windows host script in WSL.
+The WSL user defaults to `root`; pass `-UserName` to execute as another user.
+
 - Install-only WSL VM script documentation:
 	- `wsl/CreateNewWslVMInstallOnly.md`
 
 ## Known Issues and Limitations
 
-- The setup scripts are designed to work on Ubuntu 2s.04 or later. Compatibility with other operating systems is not guaranteed.
+- The setup scripts are designed to work on Ubuntu 20.04 or later. Compatibility with other operating systems is not guaranteed.
 - Some dependencies may require manual installation if they are not available through the package manager.
 
 ## Github Pages
