@@ -61,7 +61,7 @@ if ($PSCmdlet.ShouldProcess(
 	$guestScriptBytes = [System.Text.Encoding]::UTF8.GetBytes($guestScript)
 	$guestScriptBase64 = [Convert]::ToBase64String($guestScriptBytes)
 	$guestCommand = "printf '%s' '$guestScriptBase64' | base64 --decode | bash -s -- `"`$@`""
-	& wsl.exe -d $DistributionName -u $UserName -- bash -lc $guestCommand _ @ScriptArguments
+	& wsl.exe -d $DistributionName -u $UserName -- bash -ic $guestCommand _ @ScriptArguments
 
 	$scriptExitCode = $LASTEXITCODE
 
