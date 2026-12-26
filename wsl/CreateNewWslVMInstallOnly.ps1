@@ -115,6 +115,7 @@ if ! command -v nvcc >/dev/null 2>&1; then
     exit 4
 fi
 
+
 nvidia-smi
 '@
 
@@ -126,6 +127,9 @@ nvidia-smi
 	if ($LASTEXITCODE -ne 0) {
 		throw "GPU software installation failed for WSL distro '$TargetName'."
 	}
+
+	Write-Host "!!!Set GALLIUM_DRIVER to d3d12 in .bashrc"
+	Write-Host "export GALLIUM_DRIVER=d3d12"
 }
 
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
