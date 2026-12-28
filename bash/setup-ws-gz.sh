@@ -78,7 +78,7 @@ wget -O x3plus_gz.repos https://raw.githubusercontent.com/cord-burmeister/x3plus
 vcs import < x3plus_gz.repos
 
 if [ "$ROS_DISTRO" = "humble" ]; then
-    wget -O x3plus_gz_humble_harmonic.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_gz_humble_harmonic/refs/heads/main/x3plus_gz_humble_harmonic.repos
+    wget -O x3plus_gz_humble_harmonic.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_gz/refs/heads/main/x3plus_gz_humble_harmonic.repos
     vcs import < x3plus_gz_humble_harmonic.repos
 fi
 
