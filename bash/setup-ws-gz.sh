@@ -78,7 +78,25 @@ wget -O x3plus_gz.repos https://raw.githubusercontent.com/cord-burmeister/x3plus
 vcs import < x3plus_gz.repos
 
 if [ "$ROS_DISTRO" = "humble" ]; then
-    wget -O x3plus_gz_humble_harmonic.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_gz_humble_harmonic/refs/heads/main/x3plus_gz_humble_harmonic.repos
+
+python3 -c '
+import urllib.request
+
+sub = "packages."
+dom = "osrfoundation.org"
+path = "/gazebo/ubuntu-stable"
+
+urllib.request.urlretrieve(f"https://{sub}{dom}/gazebo.gpg", "/tmp/gazebo.gpg")
+with open("/tmp/gazebo-stable.list", "w") as f:
+    f.write(f"deb [arch=amd64 signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] http://{sub}{dom}{path} jammy main\n")
+'
+    sudo mv /tmp/gazebo.gpg /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg
+    sudo mv /tmp/gazebo-stable.list /etc/apt/sources.list.d/gazebo-stable.list
+
+    # Once apt finishes installing those libraries, CMake will find gz-transport13 and sdformat14 automatically:    
+    sudo apt install -y gz-harmonic libgz-transport13-dev libsdformat14-dev
+    # 3. Import the Gazebo-specific repositories for Humble Harmonic
+    wget -O x3plus_gz_humble_harmonic.repos https://raw.githubusercontent.com/cord-burmeister/x3plus_gz/refs/heads/main/x3plus_gz_humble_harmonic.repos
     vcs import < x3plus_gz_humble_harmonic.repos
 fi
 
@@ -90,6 +108,8 @@ vcs import < x3plus_playground.repos
 # You may have all the dependencies already, but best practice is to check for 
 # dependencies every time you clone. You wouldn’t want a build to fail after 
 # a long wait only to realize that you have missing dependencies.
+
+sudo apt update
 
 cd /home/$USER/$workspacename
 if [ -e /etc/ros/rosdep/sources.list.d/20-default.list ]; then
